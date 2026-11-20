@@ -1,14 +1,22 @@
 package com.isy2202.duocplay.service.impl;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.isy2202.duocplay.dto.request.EventoRequestDTO.Create;
 import com.isy2202.duocplay.dto.request.EventoRequestDTO.Update;
+import com.isy2202.duocplay.dto.response.EventoMultimediaResponseDTO;
 import com.isy2202.duocplay.dto.response.EventoResponseDTO;
 import com.isy2202.duocplay.mapper.EventoMapper;
 import com.isy2202.duocplay.model.EventoModel;
+import com.isy2202.duocplay.model.EventoMultimediaModel;
 import com.isy2202.duocplay.repository.interfaces.IEventoRepository;
 import com.isy2202.duocplay.service.interfaces.IEventoService;
 
@@ -85,5 +93,100 @@ public class EventoService implements IEventoService {
             throw new RuntimeException("No se pudo desactivar el evento");
         }
     }
-    
+
+    @Override
+    public EventoMultimediaResponseDTO agregarMultimedia(int id_evento, MultipartFile archivo) {
+        
+        _repo.getById(id_evento).orElseThrow(() -> new RuntimeException("Ek evento no existe"));
+        
+        if (archivo == null || archivo.isEmpty()) {
+            throw new RuntimeException("Debe seleccionar un achivo");
+        }
+
+        if (archivo.getSize() > 100 * 1024 * 1024) { 
+            throw new RuntimeException("El archivo supera el tamaño maximo de 100 MB");
+        }
+
+        // obtener extension
+        String nombre_original = archivo.getOriginalFilename();
+
+        if(nombre_original == null || !nombre_original.contains(".")) {
+            throw new RuntimeException("El archivo no tiene una extensión válida");
+        }
+
+        String extension = nombre_original.substring(nombre_original.lastIndexOf(".") + 1).toLowerCase();
+
+        String tipo;
+        String carpeta;
+
+        if (List.of("jpg", "jpeg", "png", "gif", "webp").contains(extension)) {
+
+            tipo = "IMAGEN";
+            carpeta = "eventos";
+
+        } else if (List.of("mp4", "webm", "mov").contains(extension)) {
+
+            tipo = "VIDEO";
+            carpeta = "videos";
+
+        } else {
+            throw new RuntimeException("Formato de archivo no permitido");
+        }
+
+        String content_type = archivo.getContentType();
+
+        if (content_type == null ||
+            (tipo.equals("IMAGEN") && !content_type.startsWith("image/")) ||
+            (tipo.equals("VIDEO") && !content_type.startsWith("video/"))) {
+
+            throw new RuntimeException("El tipo de archivo no es válido");
+        }
+
+        String nombre_archivo = UUID.randomUUID() + "." + extension;
+
+        Path directorio = Path.of(
+            "src/main/resources/static/img",
+            carpeta
+        );
+
+        Path destino = directorio.resolve(nombre_archivo);
+
+        try {
+
+            Files.createDirectories(directorio);
+
+            Files.copy(
+                archivo.getInputStream(),
+                destino,
+                StandardCopyOption.REPLACE_EXISTING
+            );
+
+            EventoMultimediaModel multimedia = new EventoMultimediaModel();
+
+            multimedia.setId_evento((int) id_evento);
+            multimedia.setTipo(tipo);
+            multimedia.setRuta("/img/" + carpeta + "/" + nombre_archivo);
+
+            int id_multimedia = _repo.createMultimedia(multimedia);
+
+            EventoMultimediaModel multimedia_creado = _repo
+                .getMultimediaById(id_multimedia)
+                .orElseThrow(() -> new RuntimeException(
+                    "No se pudo recuperar el archivo multimedia"
+                ));
+
+            return _mapper.toMultimediaResponse(multimedia_creado);
+
+        } catch (IOException | RuntimeException e) {
+
+            try {
+                Files.deleteIfExists(destino);
+            } catch (IOException ignored) {
+                // Se conserva el error original      
+            }
+
+            throw new RuntimeException("Error al guardar el archivo multimedia: " + e.getMessage(), e);
+        }
+        
+    }
 }

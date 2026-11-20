@@ -1,10 +1,13 @@
 package com.isy2202.duocplay.controller;
 
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.isy2202.duocplay.dto.request.EventoRequestDTO;
+import com.isy2202.duocplay.dto.response.EventoMultimediaResponseDTO;
 import com.isy2202.duocplay.dto.response.EventoResponseDTO;
 import com.isy2202.duocplay.service.interfaces.IEventoService;
 
@@ -67,5 +70,12 @@ public class EventoController {
         _service.desactivarEvento(idevento);
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/{idevento}/multimedia")
+    public ResponseEntity<EventoMultimediaResponseDTO> AgregarMultimedia(@PathVariable int idevento, @RequestParam("archivo") MultipartFile archivo) {
+        EventoMultimediaResponseDTO response = _service.agregarMultimedia(idevento, archivo);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+    
     
 }

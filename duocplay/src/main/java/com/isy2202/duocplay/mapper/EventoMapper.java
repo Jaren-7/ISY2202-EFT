@@ -7,8 +7,10 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
 import com.isy2202.duocplay.dto.request.EventoRequestDTO;
+import com.isy2202.duocplay.dto.response.EventoMultimediaResponseDTO;
 import com.isy2202.duocplay.dto.response.EventoResponseDTO;
 import com.isy2202.duocplay.model.EventoModel;
+import com.isy2202.duocplay.model.EventoMultimediaModel;
 
 @Mapper(componentModel = "spring")
 public interface EventoMapper {
@@ -27,4 +29,6 @@ public interface EventoMapper {
     EventoResponseDTO toResponse(EventoModel evento);
 
     List<EventoResponseDTO> toResponseList(List<EventoModel> eventos);
+
+    EventoMultimediaResponseDTO toMultimediaResponse(EventoMultimediaModel multimedia);
 }

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.isy2202.duocplay.model.EventoModel;
+import com.isy2202.duocplay.model.EventoMultimediaModel;
 
 public interface IEventoRepository {
     
@@ -16,4 +17,8 @@ public interface IEventoRepository {
     int update(EventoModel evento);
 
     int desactivate(int id_evento);
+
+    int createMultimedia(EventoMultimediaModel multimedia);
+
+    Optional<EventoMultimediaModel> getMultimediaById(int id_multimedia);
 }

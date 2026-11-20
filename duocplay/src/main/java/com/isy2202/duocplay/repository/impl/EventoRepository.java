@@ -10,6 +10,7 @@ import org.jdbi.v3.core.statement.Update;
 import org.springframework.stereotype.Repository;
 
 import com.isy2202.duocplay.model.EventoModel;
+import com.isy2202.duocplay.model.EventoMultimediaModel;
 import com.isy2202.duocplay.repository.interfaces.IEventoRepository;
 
 @Repository 
@@ -79,6 +80,7 @@ public class EventoRepository  implements IEventoRepository {
                     :fecha_fin,
                     :estado,
                     :usuario_creador
+                )
         """;
 
         return _jdbi.withHandle(handle -> 
@@ -134,7 +136,7 @@ public class EventoRepository  implements IEventoRepository {
             .bind("nombre", evento.getNombre())
             .bind("videojuego", evento.getVideojuego())
             .bind("categoria", evento.getCategoria())
-            .bind("modalidad", evento.getId_evento());
+            .bind("modalidad", evento.getModalidad());
 
             bindNullable(query,"descripcion",evento.getDescripcion(),Types.VARCHAR);
             bindNullable(query,"ubicacion",evento.getUbicacion(),Types.VARCHAR);
@@ -180,5 +182,44 @@ public class EventoRepository  implements IEventoRepository {
             query.bindNull(parameter, sqlType);
         }
     }
+
+
+    @Override
+    public int createMultimedia(EventoMultimediaModel multimedia) {
+        
+        String sql = """
+        INSERT INTO DUOCPLAY.EVENTO_MULTIMEDIA 
+        (ID_EVENTO,TIPO,RUTA) 
+        VALUES (:id_evento,:tipo,:ruta)
+        """;
+
+        return _jdbi.withHandle(handle ->
+            handle.createUpdate(sql)
+            .bind("id_evento", multimedia.getId_evento())
+            .bind("tipó", multimedia.getTipo())
+            .bind("ruta", multimedia.getRuta())
+            .executeAndReturnGeneratedKeys("ID_MULTIMEDIA")
+            .mapTo(int.class)
+            .one()
+        );
+    }
+
+    @Override
+    public Optional<EventoMultimediaModel> getMultimediaById(int id_multimedia) {
+
+        String sql = """
+            SELECT *
+            FROM DUOCPLAY.EVENTO_MULTIMEDIA
+            WHERE ID_MULTIMEDIA = :id_multimedia
+        """;
+
+        return _jdbi.withHandle(handle ->
+            handle.createQuery(sql)
+            .bind("id_multimedia", id_multimedia)
+            .mapToBean(EventoMultimediaModel.class)
+            .findOne()
+        );
+    }
+
 
 }

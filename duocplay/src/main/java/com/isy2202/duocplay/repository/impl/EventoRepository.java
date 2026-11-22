@@ -9,6 +9,7 @@ import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.core.statement.Update;
 import org.springframework.stereotype.Repository;
 
+import com.isy2202.duocplay.model.ComentarioEventoModel;
 import com.isy2202.duocplay.model.EventoModel;
 import com.isy2202.duocplay.model.EventoMultimediaModel;
 import com.isy2202.duocplay.repository.interfaces.IEventoRepository;
@@ -196,7 +197,7 @@ public class EventoRepository  implements IEventoRepository {
         return _jdbi.withHandle(handle ->
             handle.createUpdate(sql)
             .bind("id_evento", multimedia.getId_evento())
-            .bind("tipó", multimedia.getTipo())
+            .bind("tipo", multimedia.getTipo())
             .bind("ruta", multimedia.getRuta())
             .executeAndReturnGeneratedKeys("ID_MULTIMEDIA")
             .mapTo(int.class)
@@ -218,6 +219,101 @@ public class EventoRepository  implements IEventoRepository {
             .bind("id_multimedia", id_multimedia)
             .mapToBean(EventoMultimediaModel.class)
             .findOne()
+        );
+    }
+
+
+    @Override
+    public List<EventoMultimediaModel> getMultimediaByEvento(int id_evento) {
+        
+        String sql = """
+        SELECT * FROM DUOCPLAY.EVENTO_MULTIMEDIA
+        WHERE ID_EVENTO = :id_evento
+        ORDER BY FECHA_CREACION DESC
+        """;
+
+        return _jdbi.withHandle(handle ->
+            handle.createQuery(sql)
+            .bind("id_evento", id_evento)
+            .mapToBean(EventoMultimediaModel.class)
+            .list()
+        );
+    }
+
+
+    @Override
+    public int createComentarioEvento(ComentarioEventoModel comentario) {
+        String sql = """
+            INSERT INTO DUOCPLAY.COMENTARIO_EVENTO (
+                ID_EVENTO, USERNAME, CONTENIDO, PUNTUACION
+            ) VALUES (
+                :id_evento, :username, :contenido, :puntuacion
+            )
+        """;
+
+        return _jdbi.withHandle(handle ->
+            handle.createUpdate(sql)
+                .bind("id_evento", comentario.getId_evento())
+                .bind("username", comentario.getUsername())
+                .bind("contenido", comentario.getContenido())
+                .bind("puntuacion", comentario.getPuntuacion())
+                .executeAndReturnGeneratedKeys("ID_COMENTARIO")
+                .mapTo(int.class)
+                .one()
+        );
+    }
+
+
+    @Override
+    public Optional<ComentarioEventoModel> getComentarioEventoById(int id_comentario) {
+        String sql = """
+            SELECT *
+            FROM DUOCPLAY.COMENTARIO_EVENTO
+            WHERE ID_COMENTARIO = :id_comentario
+        """;
+
+        return _jdbi.withHandle(handle ->
+            handle.createQuery(sql)
+                .bind("id_comentario", id_comentario)
+                .mapToBean(ComentarioEventoModel.class)
+                .findOne()
+        );
+    }
+
+
+    @Override
+    public Optional<ComentarioEventoModel> getComentarioEventoByUsuario(int id_evento, String username) {
+        String sql = """
+        SELECT *
+        FROM DUOCPLAY.COMENTARIO_EVENTO
+        WHERE ID_EVENTO = :id_evento
+        AND USERNAME = :username
+        """;
+
+        return _jdbi.withHandle(handle ->
+        handle.createQuery(sql)
+            .bind("id_evento", id_evento)
+            .bind("username", username)
+            .mapToBean(ComentarioEventoModel.class)
+            .findOne()
+        );
+    }
+
+
+    @Override
+    public List<ComentarioEventoModel> getComentariosEvento(int id_evento) {
+        String sql = """
+            SELECT *
+            FROM DUOCPLAY.COMENTARIO_EVENTO
+            WHERE ID_EVENTO = :id_evento
+            ORDER BY FECHA_CREACION DESC
+        """;
+
+        return _jdbi.withHandle(handle ->
+            handle.createQuery(sql)
+                .bind("id_evento", id_evento)
+                .mapToBean(ComentarioEventoModel.class)
+                .list()
         );
     }
 

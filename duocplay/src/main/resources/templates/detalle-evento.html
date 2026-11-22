@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 
@@ -20,11 +21,18 @@
             <nav>
                 <a th:href="@{/}">Inicio</a>
                 <a th:href="@{/eventos}">Eventos</a>
-                <form th:action="@{/logout}" method="post">
+
+                <form th:if="${usuarioAutenticado}"
+                      th:action="@{/logout}" method="post">
                     <button type="submit" class="btn-login">
                         Cerrar sesión
                     </button>
                 </form>
+
+                <a th:unless="${usuarioAutenticado}"
+                   th:href="@{/login}" class="btn-login">
+                    Iniciar sesión
+                </a>
             </nav>
 
         </div>
@@ -41,6 +49,8 @@
 
             <div class="detail-card">
 
+                <!-- INFORMACIÓN PRINCIPAL -->
+
                 <div class="section-header">
 
                     <h1 th:text="${evento.nombre}">
@@ -54,6 +64,9 @@
 
                 </div>
 
+
+                <!-- DESCRIPCIÓN -->
+
                 <div class="detail-section">
 
                     <h2>Descripción</h2>
@@ -64,6 +77,9 @@
                     </p>
 
                 </div>
+
+
+                <!-- INFORMACIÓN DEL EVENTO -->
 
                 <div class="detail-section">
 
@@ -114,6 +130,9 @@
 
                 </div>
 
+
+                <!-- ENLACE DEL EVENTO -->
+
                 <div class="detail-section"
                      th:if="${evento.url_evento != null
                          and !#strings.isEmpty(evento.url_evento)}">
@@ -124,12 +143,181 @@
                        target="_blank"
                        rel="noopener noreferrer"
                        class="btn-primary">
-
                         Visitar evento
-
                     </a>
 
                 </div>
+
+
+                <!-- GALERÍA MULTIMEDIA -->
+
+                <div class="detail-section">
+
+                    <h2>Fotos y videos del evento</h2>
+
+                    <div class="multimedia-grid">
+
+                        <div th:each="archivo : ${multimedia}">
+
+                            <!-- IMAGEN -->
+
+                            <img th:if="${archivo.tipo == 'IMAGEN'}"
+                                 th:src="${archivo.ruta}"
+                                 alt="Imagen del evento"
+                                 class="multimedia-image">
+
+                            <!-- VIDEO -->
+
+                            <video th:if="${archivo.tipo == 'VIDEO'}"
+                                   controls
+                                   class="multimedia-video">
+
+                                <source th:src="${archivo.ruta}">
+
+                                Tu navegador no soporta videos.
+
+                            </video>
+
+                        </div>
+
+                        <p th:if="${#lists.isEmpty(multimedia)}">
+                            Este evento todavía no tiene fotos ni videos.
+                        </p>
+
+                    </div>
+
+
+                    <!-- FORMULARIO PARA SUBIR MULTIMEDIA -->
+
+                    <div th:if="${usuarioAutenticado}"
+                         class="upload-section">
+
+                        <h3>Agregar fotos o videos</h3>
+
+                        <form th:action="@{/eventos/{id}/multimedia(id=${evento.id_evento})}"
+                              method="post"
+                              enctype="multipart/form-data">
+
+                            <input type="file"
+                                   name="archivo"
+                                   accept="image/*,video/*"
+                                   required>
+
+                            <button type="submit" class="btn-primary">
+                                Subir archivo
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+
+                <!-- COMENTARIOS Y VALORACIONES -->
+
+                <div class="detail-section">
+
+                    <h2>Comentarios y valoraciones</h2>
+
+
+                    <!-- FORMULARIO DE COMENTARIOS -->
+
+                    <div th:if="${usuarioAutenticado}"
+                         class="comment-form">
+
+                        <h3>Deja tu opinión</h3>
+
+                        <form th:action="@{/eventos/{id}/comentarios(id=${evento.id_evento})}"
+                              method="post">
+
+                            <label for="contenido">
+                                Comentario
+                            </label>
+
+                            <textarea id="contenido"
+                                      name="contenido"
+                                      maxlength="1000"
+                                      placeholder="Escribe tu opinión..."></textarea>
+
+
+                            <label for="puntuacion">
+                                Puntuación
+                            </label>
+
+                            <select id="puntuacion"
+                                    name="puntuacion">
+
+                                <option value="">
+                                    Sin puntuación
+                                </option>
+
+                                <option value="1">1 - Muy malo</option>
+                                <option value="2">2 - Malo</option>
+                                <option value="3">3 - Regular</option>
+                                <option value="4">4 - Bueno</option>
+                                <option value="5">5 - Excelente</option>
+
+                            </select>
+
+
+                            <button type="submit" class="btn-primary">
+                                Publicar opinión
+                            </button>
+
+                        </form>
+
+                    </div>
+
+
+                    <!-- LISTADO DE COMENTARIOS -->
+
+                    <div class="comments-list">
+
+                        <div th:each="comentario : ${comentarios}"
+                             class="comment-card">
+
+                            <strong th:text="${comentario.username}">
+                                Usuario
+                            </strong>
+
+                            <p th:if="${comentario.contenido != null}"
+                               th:text="${comentario.contenido}">
+                            </p>
+
+                            <p th:if="${comentario.puntuacion != null}">
+                                Puntuación:
+
+                                <span th:text="${comentario.puntuacion}">
+                                </span>
+
+                                / 5
+                            </p>
+
+                            <small th:text="${comentario.fecha_creacion}">
+                            </small>
+
+                        </div>
+
+
+                        <p th:if="${#lists.isEmpty(comentarios)}">
+                            Todavía no hay comentarios para este evento.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- COMPARTIR EVENTO -->
+                <div class="share-buttons">
+                    <button type="button" data-share="whatsapp">WhatsApp</button>
+                    <button type="button" data-share="facebook">Facebook</button>
+                    <button type="button" data-share="x">X</button>
+                    <button type="button" data-share="copy">Copiar enlace</button>
+                </div>
+
+                <!-- ORGANIZADOR -->
 
                 <div class="detail-section">
 
@@ -145,11 +333,12 @@
 
     </main>
 
+
     <footer class="footer">
 
         <p>DUOCPLAY - Comunidad Gamer</p>
 
     </footer>
-
+    <script th:src="@{/js/evento-share.js}" defer></script>
 </body>
 </html>

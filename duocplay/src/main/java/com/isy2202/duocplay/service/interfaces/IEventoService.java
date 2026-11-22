@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.isy2202.duocplay.dto.request.EventoRequestDTO;
+import com.isy2202.duocplay.dto.response.ComentarioEventoResponseDTO;
+import com.isy2202.duocplay.dto.request.ComentarioEventoRequestDTO;
 import com.isy2202.duocplay.dto.response.EventoMultimediaResponseDTO;
 import com.isy2202.duocplay.dto.response.EventoResponseDTO;
 
@@ -21,5 +23,11 @@ public interface IEventoService {
     void desactivarEvento(int id_evento);
     
     EventoMultimediaResponseDTO agregarMultimedia(int id_evento, MultipartFile archivo);
+
+    List<EventoMultimediaResponseDTO> obtenerMultimedia(int id_evento);
+
+    ComentarioEventoResponseDTO agregarComentarioEvento(int id_evento, ComentarioEventoRequestDTO request, String username);
+
+    List<ComentarioEventoResponseDTO> obtenerComentariosEvento(int id_evento);
 
 }

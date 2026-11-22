@@ -455,3 +455,151 @@ a {
         padding: 20px;
     }
 }
+
+
+/* ==============================
+   MULTIMEDIA DEL EVENTO
+============================== */
+
+.multimedia-image,
+.multimedia-video {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    max-height: 500px;
+    margin: 15px 0;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.multimedia-video {
+    background-color: #000000;
+}
+
+.detail-section input[type="file"] {
+    display: block;
+    max-width: 100%;
+    margin: 10px 0;
+    font-size: 14px;
+}
+
+.detail-section input[type="file"]::file-selector-button {
+    padding: 9px 12px;
+    margin-right: 10px;
+    border: none;
+    border-radius: 5px;
+    background-color: #e5e7eb;
+    cursor: pointer;
+}
+
+
+/* ==============================
+   COMENTARIOS Y VALORACIONES
+============================== */
+
+.detail-section textarea,
+.detail-section select {
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.detail-section textarea {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    min-height: 100px;
+    margin: 8px 0 12px;
+    resize: vertical;
+}
+
+.detail-section select {
+    margin: 8px 0;
+    background-color: #ffffff;
+}
+
+.detail-section textarea:focus,
+.detail-section select:focus {
+    outline: none;
+    border-color: #2563eb;
+}
+
+.detail-section form button {
+    margin-top: 8px;
+}
+
+/* Tarjeta individual de comentario */
+
+.comment-card {
+    padding: 16px;
+    margin-top: 15px;
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+
+.comment-card strong {
+    color: #2563eb;
+}
+
+.comment-card p {
+    margin-top: 6px;
+    font-size: 14px;
+}
+
+.comment-date {
+    display: block;
+    margin-top: 8px;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+
+/* ==============================
+   COMPARTIR EVENTO
+============================== */
+
+.share-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.share-buttons button {
+    padding: 9px 15px;
+    border: none;
+    border-radius: 5px;
+    background-color: #2563eb;
+    color: #ffffff;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.share-buttons button:hover {
+    background-color: #1d4ed8;
+}
+
+
+/* ==============================
+   RESPONSIVE - DETALLE EVENTO
+============================== */
+
+@media (max-width: 500px) {
+
+    .multimedia-image,
+    .multimedia-video {
+        max-height: 300px;
+    }
+
+    .share-buttons {
+        flex-direction: column;
+    }
+
+    .share-buttons button {
+        width: 100%;
+    }
+}

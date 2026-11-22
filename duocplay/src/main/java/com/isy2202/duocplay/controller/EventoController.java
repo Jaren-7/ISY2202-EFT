@@ -6,7 +6,9 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.isy2202.duocplay.dto.request.ComentarioEventoRequestDTO;
 import com.isy2202.duocplay.dto.request.EventoRequestDTO;
+import com.isy2202.duocplay.dto.response.ComentarioEventoResponseDTO;
 import com.isy2202.duocplay.dto.response.EventoMultimediaResponseDTO;
 import com.isy2202.duocplay.dto.response.EventoResponseDTO;
 import com.isy2202.duocplay.service.interfaces.IEventoService;
@@ -77,5 +79,28 @@ public class EventoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
     
+    @GetMapping("/{idevento}/multimedia")
+    public ResponseEntity<List<EventoMultimediaResponseDTO>> ObtenerMultimedia(@PathVariable int idevento) {
+        List<EventoMultimediaResponseDTO> response =_service.obtenerMultimedia(idevento);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/{idevento}/comentarios")
+    public ResponseEntity<ComentarioEventoResponseDTO> AgregarComentario(@PathVariable int idevento,@Valid @RequestBody ComentarioEventoRequestDTO request,Principal principal) {
+        if (principal == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Debe iniciar sesión para comentar o puntuar un evento");
+        }
+
+        ComentarioEventoResponseDTO response = _service.agregarComentarioEvento(idevento, request, principal.getName());
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping("/{idevento}/comentarios")
+    public ResponseEntity<List<ComentarioEventoResponseDTO>> ObtenerComentarios(@PathVariable int idevento) {
+        List<ComentarioEventoResponseDTO> response = _service.obtenerComentariosEvento(idevento);
+
+        return ResponseEntity.ok(response);
+    }
     
 }

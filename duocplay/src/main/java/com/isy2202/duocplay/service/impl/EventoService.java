@@ -12,12 +12,15 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.isy2202.duocplay.dto.request.EventoRequestDTO.Create;
 import com.isy2202.duocplay.dto.request.EventoRequestDTO.Update;
+import com.isy2202.duocplay.dto.response.ComentarioEventoResponseDTO;
 import com.isy2202.duocplay.dto.response.EventoMultimediaResponseDTO;
 import com.isy2202.duocplay.dto.response.EventoResponseDTO;
 import com.isy2202.duocplay.mapper.EventoMapper;
+import com.isy2202.duocplay.model.ComentarioEventoModel;
 import com.isy2202.duocplay.model.EventoModel;
 import com.isy2202.duocplay.model.EventoMultimediaModel;
 import com.isy2202.duocplay.repository.interfaces.IEventoRepository;
+import com.isy2202.duocplay.dto.request.ComentarioEventoRequestDTO;
 import com.isy2202.duocplay.service.interfaces.IEventoService;
 
 @Service 
@@ -188,5 +191,74 @@ public class EventoService implements IEventoService {
             throw new RuntimeException("Error al guardar el archivo multimedia: " + e.getMessage(), e);
         }
         
+    }
+
+    @Override
+    public List<EventoMultimediaResponseDTO> obtenerMultimedia(int id_evento) {
+
+    _repo.getById(id_evento)
+        .orElseThrow(() -> new RuntimeException("El evento no existe"));
+
+    List<EventoMultimediaModel> multimedia =
+        _repo.getMultimediaByEvento(id_evento);
+
+    return multimedia.stream()
+        .map(_mapper::toMultimediaResponse)
+        .toList();
+}
+
+    @Override
+    public ComentarioEventoResponseDTO agregarComentarioEvento(int id_evento, ComentarioEventoRequestDTO request, String username) {
+    
+        _repo.getById(id_evento)
+            .orElseThrow(() -> new RuntimeException("El evento no existe"));
+
+        // Verificar usuario autenticado
+        if (username == null || username.isBlank()) {
+            throw new RuntimeException("No se pudo identificar al usuario");
+        }
+
+        // Validar que exista al menos un comentario o puntuación
+        String contenido = request.getContenido();
+
+        if (contenido != null) {
+            contenido = contenido.trim();
+
+            if (contenido.isEmpty()) {
+                contenido = null;
+            }
+        }
+
+        Integer puntuacion = request.getPuntuacion();
+
+        if (contenido == null && puntuacion == null) {
+            throw new RuntimeException("Debe ingresar un comentario o una puntuación");
+        }
+
+        if (_repo.getComentarioEventoByUsuario(id_evento, username).isPresent()) {
+            throw new RuntimeException("Ya has comentado o puntuado este evento");
+        }
+        
+        ComentarioEventoModel comentario = new ComentarioEventoModel();
+        comentario.setId_evento(id_evento);
+        comentario.setUsername(username);
+        comentario.setContenido(contenido);
+        comentario.setPuntuacion(puntuacion);
+
+        int id_comentario = _repo.createComentarioEvento(comentario);
+      
+        ComentarioEventoModel comentarioCreado = _repo.getComentarioEventoById(id_comentario)
+            .orElseThrow(() -> new RuntimeException("No se pudo recuperar el comentario creado"));
+
+        return _mapper.toComentarioEventoResponse(comentarioCreado);
+    }
+
+    @Override
+    public List<ComentarioEventoResponseDTO> obtenerComentariosEvento(int id_evento) {
+        _repo.getById(id_evento).orElseThrow(() -> new RuntimeException("El evento no existe"));
+
+        List<ComentarioEventoModel> comentarios = _repo.getComentariosEvento(id_evento);
+
+        return comentarios.stream().map(_mapper::toComentarioEventoResponse).toList();
     }
 }

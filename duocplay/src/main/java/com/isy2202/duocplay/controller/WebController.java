@@ -9,13 +9,22 @@ import java.util.Locale;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
 import com.isy2202.duocplay.model.EventoModel;
 import com.isy2202.duocplay.service.interfaces.IEventoService;
+
+import jakarta.validation.Valid;
+
+import com.isy2202.duocplay.dto.request.ComentarioEventoRequestDTO;
+import com.isy2202.duocplay.dto.response.ComentarioEventoResponseDTO;
+import com.isy2202.duocplay.dto.response.EventoMultimediaResponseDTO;
 import com.isy2202.duocplay.dto.response.EventoResponseDTO;
 
 @Controller 
@@ -115,25 +124,51 @@ public class WebController {
 
     // DETALLE DE EVENTO
     @GetMapping("/eventos/{id_evento}")
-    public String detalleEvento(@PathVariable int id_evento, Model model, Principal principal) {
+    public String detalleEvento(@PathVariable int id_evento,Model model,Principal principal) {
 
-        model.addAttribute("usuarioAutenticado",principal !=null);
+        model.addAttribute("usuarioAutenticado", principal != null);
 
         EventoResponseDTO evento = _service.obtenerEventoId(id_evento);
 
-        // No mostrar eventos inactivos
         if (evento.getEstado() != EventoModel.EstadoEvento.ACTIVO) {
-            throw new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
-                "El evento no está disponible"
-            );
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"El evento no está disponible");
         }
 
+        List<EventoMultimediaResponseDTO> multimedia = _service.obtenerMultimedia(id_evento);
+
+        List<ComentarioEventoResponseDTO> comentarios = _service.obtenerComentariosEvento(id_evento);
+
         model.addAttribute("evento", evento);
+        model.addAttribute("multimedia", multimedia);
+        model.addAttribute("comentarios", comentarios);
+
+        model.addAttribute(
+            "usuarioActual",
+            principal != null ? principal.getName() : null
+        );
 
         return "detalle-evento";
     }
 
+    // SUBIR MULTIMEDIA DEL EVENTO
+    @PostMapping("/eventos/{id_evento}/multimedia")
+    public String agregarMultimedia(@PathVariable int id_evento,@RequestParam("archivo") MultipartFile archivo) {
+        _service.agregarMultimedia(id_evento, archivo);
+        return "redirect:/eventos/" + id_evento;
+    }
+
+    // AGREGAR COMENTARIO Y/O PUNTUACIÓN
+    @PostMapping("/eventos/{id_evento}/comentarios")
+    public String agregarComentario(@PathVariable int id_evento,@Valid @ModelAttribute ComentarioEventoRequestDTO request,Principal principal) {
+
+        if (principal == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Debe iniciar sesión para comentar");
+        }
+
+        _service.agregarComentarioEvento(id_evento,request,principal.getName());
+
+        return "redirect:/eventos/" + id_evento;
+    }
 
     // PAGINA DE LOGIN
     @GetMapping("/login")

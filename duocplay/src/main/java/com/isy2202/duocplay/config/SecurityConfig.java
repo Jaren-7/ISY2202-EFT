@@ -122,6 +122,10 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/eventos")
                     .hasAnyRole("ADMIN", "ORGANIZADOR")
 
+                // Comentar y puntuar eventos: usuarios autenticados
+                .requestMatchers(HttpMethod.POST, "/api/eventos/*/comentarios")
+                    .authenticated()
+
                 // Actualizar eventos: temporalmente solo ADMIN
                 .requestMatchers(HttpMethod.PUT, "/api/eventos")
                     .hasRole("ADMIN")

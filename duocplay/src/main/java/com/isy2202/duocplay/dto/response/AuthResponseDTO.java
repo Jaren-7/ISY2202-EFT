@@ -11,7 +11,9 @@ import lombok.NoArgsConstructor;
 @Builder 
 public class AuthResponseDTO {
     private String accessToken;
+    private String refreshToken;
     private String tokenType;
+    private long expiresIn;
     private String username;
     private String rol;
 }

@@ -59,6 +59,12 @@ public class EventoService implements IEventoService {
         return _mapper.toResponseList(eventos);
     }
 
+    // EVENTOS DESTACADOS (mejor puntuados por la comunidad)
+    @Override
+    public List<EventoResponseDTO> obtenerEventosDestacados() {
+        return _mapper.toResponseList(_repo.getDestacados());
+    }
+
     @Override
     public EventoResponseDTO obtenerEventoId(int id_evento) {
         EventoModel evento = _repo.getById(id_evento).orElseThrow(() -> new RuntimeException("El evento no existe"));
@@ -260,5 +266,32 @@ public class EventoService implements IEventoService {
         List<ComentarioEventoModel> comentarios = _repo.getComentariosEvento(id_evento);
 
         return comentarios.stream().map(_mapper::toComentarioEventoResponse).toList();
+    }
+
+    // MODERACION DE COMENTARIOS (ADMIN)
+    @Override
+    public List<ComentarioEventoResponseDTO> obtenerComentariosModeracion() {
+        return _repo.getAllComentarios().stream().map(_mapper::toComentarioEventoResponse).toList();
+    }
+
+    @Override
+    public ComentarioEventoResponseDTO moderarComentario(int id_comentario, ComentarioEventoModel.EstadoComentario estado) {
+
+        if (estado == null) {
+            throw new RuntimeException("Debe indicar el estado del comentario");
+        }
+
+        ComentarioEventoModel comentario = _repo.getComentarioEventoById(id_comentario)
+            .orElseThrow(() -> new RuntimeException("El comentario no existe"));
+
+        int filasActualizadas = _repo.updateEstadoComentario(id_comentario, estado);
+
+        if (filasActualizadas == 0) {
+            throw new RuntimeException("No se pudo moderar el comentario");
+        }
+
+        comentario.setEstado(estado);
+
+        return _mapper.toComentarioEventoResponse(comentario);
     }
 }

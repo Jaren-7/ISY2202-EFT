@@ -2,6 +2,8 @@ package com.isy2202.duocplay.dto.response;
 
 import java.time.LocalDateTime;
 
+import com.isy2202.duocplay.model.ComentarioEventoModel;
+
 import lombok.Data;
 
 @Data 
@@ -13,4 +15,5 @@ public class ComentarioEventoResponseDTO {
     private String contenido;
     private Integer puntuacion;
     private LocalDateTime fecha_creacion;
+    private ComentarioEventoModel.EstadoComentario estado;
 }

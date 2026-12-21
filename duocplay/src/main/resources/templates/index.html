@@ -10,36 +10,7 @@
 </head>
 <body>
 
-    <header class="navbar">
-        <div class="container nav-content">
-
-            <a th:href="@{/}" class="logo">DUOCPLAY</a>
-
-            <nav>
-                <a th:href="@{/}">Inicio</a>
-                <a th:href="@{/eventos}">Eventos</a>
-
-                <!-- Usuario no autenticado -->
-                <a th:if="${!usuarioAutenticado}"
-                th:href="@{/login}"
-                class="btn-login">
-                    Iniciar sesión
-                </a>
-
-                <!-- Usuario autenticado -->
-                <form th:if="${usuarioAutenticado}"
-                    th:action="@{/logout}"
-                    method="post">
-
-                    <button type="submit" class="btn-login">
-                        Cerrar sesión
-                    </button>
-
-                </form>
-            </nav>
-
-        </div>
-    </header>
+    <header th:replace="~{fragments/navbar :: navbar}"></header>
 
     <main class="container">
 
@@ -58,21 +29,45 @@
 
         </section>
 
+        <!-- PUBLICIDAD DE MARCAS ASOCIADAS -->
         <section class="advertisement">
 
-            <h2>Espacio publicitario</h2>
+            <h2>Marcas asociadas</h2>
 
-            <p>
+            <div class="ad-grid"
+                 th:unless="${#lists.isEmpty(publicidad)}">
+
+                <article class="ad-card"
+                         th:each="anuncio : ${publicidad}">
+
+                    <h3 th:text="${anuncio.marca}">Marca</h3>
+
+                    <p th:if="${anuncio.descripcion != null}"
+                       th:text="${anuncio.descripcion}"></p>
+
+                    <a th:if="${anuncio.url_sitio != null}"
+                       th:href="${anuncio.url_sitio}"
+                       target="_blank"
+                       rel="noopener noreferrer nofollow">
+                        Visitar sitio
+                    </a>
+
+                </article>
+
+            </div>
+
+            <p th:if="${#lists.isEmpty(publicidad)}">
                 Publicidad y anuncios de empresas colaboradoras
                 de la comunidad gamer.
             </p>
 
         </section>
 
+        <!-- PROXIMOS EVENTOS -->
         <section class="section-content">
 
             <div class="section-header">
-                <h2>Eventos recientes</h2>
+                <h2>Próximos eventos</h2>
 
                 <a th:href="@{/eventos}">
                     Ver todos
@@ -83,7 +78,7 @@
             <div class="event-grid">
 
                 <article class="event-card"
-                         th:each="evento : ${eventosRecientes}">
+                         th:each="evento : ${proximosEventos}">
 
                     <h3 th:text="${evento.nombre}">
                         Nombre del evento
@@ -95,13 +90,13 @@
                     </p>
 
                     <p>
-                        <strong>Categoría:</strong>
-                        <span th:text="${evento.categoria}"></span>
+                        <strong>Fecha:</strong>
+                        <span th:text="${evento.fecha_inicio != null ? #temporals.format(evento.fecha_inicio, 'dd-MM-yyyy HH:mm') : 'Por definir'}"></span>
                     </p>
 
                     <p>
-                        <strong>Modalidad:</strong>
-                        <span th:text="${evento.modalidad}"></span>
+                        <strong>Ubicación:</strong>
+                        <span th:text="${evento.ubicacion != null ? evento.ubicacion : evento.modalidad}"></span>
                     </p>
 
                     <a th:href="@{/eventos/{id}(id=${evento.id_evento})}"
@@ -114,9 +109,60 @@
             </div>
 
             <div class="empty-message"
-                 th:if="${#lists.isEmpty(eventosRecientes)}">
+                 th:if="${#lists.isEmpty(proximosEventos)}">
 
-                <p>Actualmente no hay eventos disponibles.</p>
+                <p>Actualmente no hay próximos eventos.</p>
+
+            </div>
+
+        </section>
+
+        <!-- EVENTOS DESTACADOS -->
+        <section class="section-content">
+
+            <div class="section-header">
+                <h2>Eventos destacados</h2>
+            </div>
+
+            <p>Los eventos mejor puntuados por la comunidad.</p>
+
+            <div class="event-grid">
+
+                <article class="event-card"
+                         th:each="evento : ${eventosDestacados}">
+
+                    <h3 th:text="${evento.nombre}">
+                        Nombre del evento
+                    </h3>
+
+                    <p>
+                        <strong>Videojuego:</strong>
+                        <span th:text="${evento.videojuego}"></span>
+                    </p>
+
+                    <p>
+                        <strong>Fecha:</strong>
+                        <span th:text="${evento.fecha_inicio != null ? #temporals.format(evento.fecha_inicio, 'dd-MM-yyyy HH:mm') : 'Por definir'}"></span>
+                    </p>
+
+                    <p>
+                        <strong>Ubicación:</strong>
+                        <span th:text="${evento.ubicacion != null ? evento.ubicacion : evento.modalidad}"></span>
+                    </p>
+
+                    <a th:href="@{/eventos/{id}(id=${evento.id_evento})}"
+                       class="btn-secondary">
+                        Ver detalle
+                    </a>
+
+                </article>
+
+            </div>
+
+            <div class="empty-message"
+                 th:if="${#lists.isEmpty(eventosDestacados)}">
+
+                <p>Todavía no hay eventos puntuados.</p>
 
             </div>
 

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DUOCPLAY - Mi publicidad</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragments/navbar :: navbar}"></header>
+
+    <main class="container">
+
+        <section class="section-content">
+
+            <div class="detail-card">
+
+                <h1>Mis marcas y publicidad</h1>
+
+                <p>
+                    Registra las marcas que quieres publicar, elige en qué sección
+                    del sitio se mostrarán y en qué evento estarán presentes.
+                </p>
+
+                <div class="alert alert-success" th:if="${mensaje}" th:text="${mensaje}">
+                    Mensaje
+                </div>
+
+                <div class="alert alert-error" th:if="${error}" th:text="${error}">
+                    Error
+                </div>
+
+                <!-- NUEVA PUBLICIDAD -->
+                <div class="detail-section">
+
+                    <h2>Nueva publicidad</h2>
+
+                    <form th:action="@{/empresa/publicidad}" th:object="${publicidad}" method="post">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="marca">Marca *</label>
+                                <input type="text" id="marca" th:field="*{marca}" maxlength="100" required>
+                                <small class="field-error" th:if="${#fields.hasErrors('marca')}" th:errors="*{marca}"></small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="url_sitio">Sitio web</label>
+                                <input type="url" id="url_sitio" th:field="*{url_sitio}" maxlength="300" placeholder="https://">
+                                <small class="field-error" th:if="${#fields.hasErrors('url_sitio')}" th:errors="*{url_sitio}"></small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="seccion">Sección donde se muestra *</label>
+                                <select id="seccion" th:field="*{seccion}" required>
+                                    <option value="INICIO">Página de inicio</option>
+                                    <option value="EVENTOS">Listado de eventos</option>
+                                </select>
+                                <small class="field-error" th:if="${#fields.hasErrors('seccion')}" th:errors="*{seccion}"></small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="id_evento">Evento donde estará presente</label>
+                                <select id="id_evento" th:field="*{id_evento}">
+                                    <option value="">Ninguno</option>
+                                    <option th:each="evento : ${eventosActivos}"
+                                            th:value="${evento.id_evento}"
+                                            th:text="${evento.nombre}">Evento</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="form-group">
+                            <label for="descripcion">Descripción</label>
+                            <textarea id="descripcion" th:field="*{descripcion}" maxlength="255"></textarea>
+                            <small class="field-error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></small>
+                        </div>
+
+                        <button type="submit" class="btn-primary">
+                            Publicar
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <!-- PUBLICIDAD REGISTRADA -->
+                <div class="detail-section">
+
+                    <h2>Publicidad registrada</h2>
+
+                    <div class="comments-list">
+
+                        <div th:each="anuncio : ${misPublicidades}" class="comment-card">
+
+                            <strong th:text="${anuncio.marca}">Marca</strong>
+
+                            <span class="status" th:text="${anuncio.estado}">ACTIVA</span>
+
+                            <p th:if="${anuncio.descripcion != null}" th:text="${anuncio.descripcion}"></p>
+
+                            <p>
+                                Sección: <span th:text="${anuncio.seccion}"></span>
+                                <span th:if="${anuncio.id_evento != null}">
+                                    · Evento N° <span th:text="${anuncio.id_evento}"></span>
+                                </span>
+                            </p>
+
+                            <form th:if="${anuncio.estado != null and anuncio.estado.name() == 'ACTIVA'}"
+                                  th:action="@{/empresa/publicidad/{id}/desactivar(id=${anuncio.id_publicidad})}"
+                                  method="post">
+                                <button type="submit" class="btn-secondary">
+                                    Desactivar
+                                </button>
+                            </form>
+
+                        </div>
+
+                        <p th:if="${#lists.isEmpty(misPublicidades)}">
+                            Todavía no registras publicidad.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+
+        <p>DUOCPLAY - Comunidad Gamer</p>
+
+    </footer>
+
+</body>
+</html>

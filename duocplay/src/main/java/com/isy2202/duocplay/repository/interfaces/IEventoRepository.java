@@ -10,6 +10,7 @@ import com.isy2202.duocplay.model.EventoMultimediaModel;
 public interface IEventoRepository {
     
     List<EventoModel> getAll();
+    List<EventoModel> getDestacados();
 
     Optional<EventoModel> getById(int id_evento);
 
@@ -32,4 +33,8 @@ public interface IEventoRepository {
     Optional<ComentarioEventoModel> getComentarioEventoByUsuario(int id_evento, String username);
 
     List<ComentarioEventoModel> getComentariosEvento(int id_evento);
+
+    List<ComentarioEventoModel> getAllComentarios();
+
+    int updateEstadoComentario(int id_comentario, ComentarioEventoModel.EstadoComentario estado);
 }

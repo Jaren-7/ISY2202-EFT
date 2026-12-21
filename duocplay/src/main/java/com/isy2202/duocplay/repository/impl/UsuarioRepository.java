@@ -1,9 +1,11 @@
 package com.isy2202.duocplay.repository.impl;
 
+import java.sql.Types;
 import java.util.List;
 import java.util.Optional;
 
 import org.jdbi.v3.core.Jdbi;
+import org.jdbi.v3.core.statement.Update;
 import org.springframework.stereotype.Repository;
 
 import com.isy2202.duocplay.model.UsuarioModel;
@@ -74,10 +76,11 @@ public class UsuarioRepository implements IUsuarioRepository {
         EMAIL,
         PASSWORD_HASH,
         ROL,
-        ACTIVO,
+        ACTIVO
         )
         VALUES (
         :nombre,
+        :username,
         :email,
         :password_hash,
         :rol,
@@ -104,17 +107,28 @@ public class UsuarioRepository implements IUsuarioRepository {
         
         String sql = """
         UPDATE DUOCPLAY.USUARIO
-        SET NOMBRE = :nombre, EMAIL = :email
+        SET NOMBRE = :nombre,
+        EMAIL = :email,
+        JUEGOS_INTERES = :juegos_interes,
+        AVATAR = :avatar,
+        NOTIFICAR_EVENTOS = :notificar_eventos,
+        NOTIFICAR_PROMOCIONES = :notificar_promociones
         WHERE ID_USUARIO = :id_usuario
         """;
 
-        return _jdbi.withHandle(handle -> 
-            handle.createUpdate(sql)
+        return _jdbi.withHandle(handle -> {
+            Update query = handle.createUpdate(sql)
             .bind("nombre", usuario.getNombre())
             .bind("email", usuario.getEmail())
-            .bind("id_usuario", usuario.getId_usuario())
-            .execute()
-        );
+            .bind("notificar_eventos", usuario.isNotificar_eventos() ? 1 : 0)
+            .bind("notificar_promociones", usuario.isNotificar_promociones() ? 1 : 0)
+            .bind("id_usuario", usuario.getId_usuario());
+
+            bindNullable(query, "juegos_interes", usuario.getJuegos_interes());
+            bindNullable(query, "avatar", usuario.getAvatar());
+
+            return query.execute();
+        });
     }
     
     @Override 
@@ -132,5 +146,13 @@ public class UsuarioRepository implements IUsuarioRepository {
             .bind("id_usuario", id_usuario)
             .execute()
         );
+    }
+
+    private void bindNullable(Update query, String parameter, String value) {
+        if (value != null) {
+            query.bind(parameter, value);
+        } else {
+            query.bindNull(parameter, Types.VARCHAR);
+        }
     }
 }

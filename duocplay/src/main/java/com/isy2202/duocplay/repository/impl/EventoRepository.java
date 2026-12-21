@@ -38,6 +38,32 @@ public class EventoRepository  implements IEventoRepository {
         );
     }
 
+    // EVENTOS DESTACADOS: eventos activos con mejor puntuacion promedio
+    @Override
+    public List<EventoModel> getDestacados() {
+        String sql = """
+        SELECT E.*
+        FROM DUOCPLAY.EVENTO E
+        JOIN (
+            SELECT ID_EVENTO, AVG(PUNTUACION) AS PROMEDIO
+            FROM DUOCPLAY.COMENTARIO_EVENTO
+            WHERE PUNTUACION IS NOT NULL
+            AND ESTADO = :estado_comentario
+            GROUP BY ID_EVENTO
+        ) C ON C.ID_EVENTO = E.ID_EVENTO
+        WHERE E.ESTADO = :estado_evento
+        ORDER BY C.PROMEDIO DESC, E.FECHA_INICIO DESC
+        """;
+
+        return _jdbi.withHandle(handle ->
+            handle.createQuery(sql)
+            .bind("estado_comentario", ComentarioEventoModel.EstadoComentario.VISIBLE)
+            .bind("estado_evento", EventoModel.EstadoEvento.ACTIVO)
+            .mapToBean(EventoModel.class)
+            .list()
+        );
+    }
+
     @Override
     public Optional<EventoModel> getById(int id_evento) {
         
@@ -68,7 +94,14 @@ public class EventoRepository  implements IEventoRepository {
                     FECHA_INICIO,
                     FECHA_FIN,
                     ESTADO,
-                    USUARIO_CREADOR
+                    USUARIO_CREADOR,
+                    DIRECCION,
+                    ORGANIZADORES,
+                    EXPOSITORES,
+                    ESTACIONAMIENTO,
+                    LOCOMOCION,
+                    COMIDA,
+                    ALOJAMIENTO
                 ) VALUES (
                     :nombre,
                     :descripcion,
@@ -80,7 +113,14 @@ public class EventoRepository  implements IEventoRepository {
                     COALESCE(:fecha_inicio, SYSTIMESTAMP),
                     :fecha_fin,
                     :estado,
-                    :usuario_creador
+                    :usuario_creador,
+                    :direccion,
+                    :organizadores,
+                    :expositores,
+                    :estacionamiento,
+                    :locomocion,
+                    :comida,
+                    :alojamiento
                 )
         """;
 
@@ -97,6 +137,7 @@ public class EventoRepository  implements IEventoRepository {
                 bindNullable(query, "descripcion", evento.getDescripcion(), Types.VARCHAR);
                 bindNullable(query, "ubicacion", evento.getUbicacion(), Types.VARCHAR);
                 bindNullable(query, "url_evento", evento.getUrl_evento(), Types.VARCHAR);
+                bindDetalle(query, evento);
 
                 if (evento.getFecha_inicio() != null) {
                     query.bind("fecha_inicio", Timestamp.valueOf(evento.getFecha_inicio()));
@@ -131,17 +172,26 @@ public class EventoRepository  implements IEventoRepository {
                 UBICACION = :ubicacion,
                 URL_EVENTO = :url_evento,
                 FECHA_INICIO = :fecha_inicio,
-                FECHA_FIN = :fecha_fin
+                FECHA_FIN = :fecha_fin,
+                DIRECCION = :direccion,
+                ORGANIZADORES = :organizadores,
+                EXPOSITORES = :expositores,
+                ESTACIONAMIENTO = :estacionamiento,
+                LOCOMOCION = :locomocion,
+                COMIDA = :comida,
+                ALOJAMIENTO = :alojamiento
                 WHERE ID_EVENTO = :id_evento
             """)
             .bind("nombre", evento.getNombre())
             .bind("videojuego", evento.getVideojuego())
             .bind("categoria", evento.getCategoria())
-            .bind("modalidad", evento.getModalidad());
+            .bind("modalidad", evento.getModalidad())
+            .bind("id_evento", evento.getId_evento());
 
             bindNullable(query,"descripcion",evento.getDescripcion(),Types.VARCHAR);
             bindNullable(query,"ubicacion",evento.getUbicacion(),Types.VARCHAR);
             bindNullable(query,"url_evento",evento.getUrl_evento(),Types.VARCHAR);
+            bindDetalle(query, evento);
 
             query.bind("fecha_inicio",Timestamp.valueOf(evento.getFecha_inicio()));
 
@@ -171,6 +221,19 @@ public class EventoRepository  implements IEventoRepository {
         );
     }
     
+    // DATOS DEL DETALLE DEL EVENTO (direccion, organizadores, expositores y servicios)
+    private void bindDetalle(Update query, EventoModel evento) {
+
+        bindNullable(query, "direccion", evento.getDireccion(), Types.VARCHAR);
+        bindNullable(query, "organizadores", evento.getOrganizadores(), Types.VARCHAR);
+        bindNullable(query, "expositores", evento.getExpositores(), Types.VARCHAR);
+
+        query.bind("estacionamiento", evento.isEstacionamiento() ? 1 : 0);
+        query.bind("locomocion", evento.isLocomocion() ? 1 : 0);
+        query.bind("comida", evento.isComida() ? 1 : 0);
+        query.bind("alojamiento", evento.isAlojamiento() ? 1 : 0);
+    }
+
     private void bindNullable(
             Update query,
             String parameter,
@@ -245,9 +308,9 @@ public class EventoRepository  implements IEventoRepository {
     public int createComentarioEvento(ComentarioEventoModel comentario) {
         String sql = """
             INSERT INTO DUOCPLAY.COMENTARIO_EVENTO (
-                ID_EVENTO, USERNAME, CONTENIDO, PUNTUACION
+                ID_EVENTO, USERNAME, CONTENIDO, PUNTUACION, ESTADO
             ) VALUES (
-                :id_evento, :username, :contenido, :puntuacion
+                :id_evento, :username, :contenido, :puntuacion, :estado
             )
         """;
 
@@ -257,6 +320,7 @@ public class EventoRepository  implements IEventoRepository {
                 .bind("username", comentario.getUsername())
                 .bind("contenido", comentario.getContenido())
                 .bind("puntuacion", comentario.getPuntuacion())
+                .bind("estado", ComentarioEventoModel.EstadoComentario.VISIBLE)
                 .executeAndReturnGeneratedKeys("ID_COMENTARIO")
                 .mapTo(int.class)
                 .one()
@@ -306,14 +370,52 @@ public class EventoRepository  implements IEventoRepository {
             SELECT *
             FROM DUOCPLAY.COMENTARIO_EVENTO
             WHERE ID_EVENTO = :id_evento
+            AND ESTADO = :estado
+            ORDER BY FECHA_CREACION DESC
+        """;
+
+        // Solo se muestran los comentarios que no han sido ocultados por moderacion
+        return _jdbi.withHandle(handle ->
+            handle.createQuery(sql)
+                .bind("id_evento", id_evento)
+                .bind("estado", ComentarioEventoModel.EstadoComentario.VISIBLE)
+                .mapToBean(ComentarioEventoModel.class)
+                .list()
+        );
+    }
+
+
+    // MODERACION: LISTAR TODOS LOS COMENTARIOS
+    @Override
+    public List<ComentarioEventoModel> getAllComentarios() {
+        String sql = """
+            SELECT *
+            FROM DUOCPLAY.COMENTARIO_EVENTO
             ORDER BY FECHA_CREACION DESC
         """;
 
         return _jdbi.withHandle(handle ->
             handle.createQuery(sql)
-                .bind("id_evento", id_evento)
                 .mapToBean(ComentarioEventoModel.class)
                 .list()
+        );
+    }
+
+
+    // MODERACION: CAMBIAR ESTADO DEL COMENTARIO
+    @Override
+    public int updateEstadoComentario(int id_comentario, ComentarioEventoModel.EstadoComentario estado) {
+        String sql = """
+            UPDATE DUOCPLAY.COMENTARIO_EVENTO
+            SET ESTADO = :estado
+            WHERE ID_COMENTARIO = :id_comentario
+        """;
+
+        return _jdbi.withHandle(handle ->
+            handle.createUpdate(sql)
+                .bind("estado", estado)
+                .bind("id_comentario", id_comentario)
+                .execute()
         );
     }
 

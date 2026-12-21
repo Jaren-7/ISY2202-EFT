@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DUOCPLAY - Mi perfil</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragments/navbar :: navbar}"></header>
+
+    <main class="container">
+
+        <section class="section-content">
+
+            <div class="detail-card">
+
+                <div class="section-header">
+                    <h1>Mi perfil</h1>
+                    <span class="status" th:text="${usuario.rol}">USUARIO</span>
+                </div>
+
+                <div class="alert alert-success" th:if="${param.actualizado}">
+                    Perfil actualizado correctamente.
+                </div>
+
+                <div class="alert alert-error" th:if="${error}" th:text="${error}">
+                    Error
+                </div>
+
+                <div class="profile-header">
+
+                    <img th:if="${usuario.avatar != null}"
+                         th:src="@{${usuario.avatar}}"
+                         alt="Avatar del usuario"
+                         class="avatar">
+
+                    <div>
+                        <h2 th:text="${usuario.username}">username</h2>
+                        <p th:text="${usuario.email}">correo</p>
+                    </div>
+
+                </div>
+
+                <form th:action="@{/perfil}"
+                      th:object="${perfil}"
+                      method="post"
+                      enctype="multipart/form-data">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="nombre">Nombre</label>
+                            <input type="text" id="nombre" th:field="*{nombre}" maxlength="100" required>
+                            <small class="field-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Correo electrónico</label>
+                            <input type="email" id="email" th:field="*{email}" maxlength="150" required>
+                            <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="juegos_interes">Juegos de interés</label>
+                            <input type="text" id="juegos_interes" th:field="*{juegos_interes}" maxlength="300" placeholder="Ej: Valorant, League of Legends">
+                            <small class="field-error" th:if="${#fields.hasErrors('juegos_interes')}" th:errors="*{juegos_interes}"></small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="archivo_avatar">Avatar (JPG, PNG o WEBP, máx. 2 MB)</label>
+                            <input type="file" id="archivo_avatar" name="archivo_avatar" accept="image/jpeg,image/png,image/webp">
+                        </div>
+
+                    </div>
+
+                    <fieldset class="checkbox-group">
+                        <legend>Opciones de notificación</legend>
+
+                        <label>
+                            <input type="checkbox" th:field="*{notificar_eventos}">
+                            Avisarme de nuevos eventos de mis juegos de interés
+                        </label>
+
+                        <label>
+                            <input type="checkbox" th:field="*{notificar_promociones}">
+                            Recibir promociones de las marcas asociadas
+                        </label>
+                    </fieldset>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">
+                            Guardar cambios
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+
+        <p>DUOCPLAY - Comunidad Gamer</p>
+
+    </footer>
+
+</body>
+</html>

@@ -8,7 +8,8 @@ public class UsuarioModel {
     public enum RolUsuario {
         ADMIN,
         ORGANIZADOR,
-        USUARIO
+        USUARIO,
+        EMPRESA
     }
 
     public enum EstadoUsuario {
@@ -23,4 +24,10 @@ public class UsuarioModel {
     private String password_hash;
     private RolUsuario rol;
     private EstadoUsuario activo;
+
+    // DATOS DEL PERFIL
+    private String juegos_interes;
+    private String avatar;
+    private boolean notificar_eventos;
+    private boolean notificar_promociones;
 }

@@ -17,6 +17,10 @@ public interface UsuarioMapper {
     @Mapping(target = "password_hash", ignore = true)
     @Mapping(target = "rol", ignore = true)
     @Mapping(target = "activo", ignore = true)
+    @Mapping(target = "juegos_interes", ignore = true)
+    @Mapping(target = "avatar", ignore = true)
+    @Mapping(target = "notificar_eventos", ignore = true)
+    @Mapping(target = "notificar_promociones", ignore = true)
     UsuarioModel toEntityCreate(UsuarioRequestDTO.Create request);
 
     @Mapping(target = "id_usuario", source = "id_usuario")
@@ -24,6 +28,10 @@ public interface UsuarioMapper {
     @Mapping(target = "password_hash", ignore = true)
     @Mapping(target = "rol", ignore = true)
     @Mapping(target = "activo", ignore = true)
+    @Mapping(target = "juegos_interes", ignore = true)
+    @Mapping(target = "avatar", ignore = true)
+    @Mapping(target = "notificar_eventos", ignore = true)
+    @Mapping(target = "notificar_promociones", ignore = true)
     UsuarioModel toEntityUpdate(UsuarioRequestDTO.Update request);
 
     UsuarioResponseDTO toResponse(UsuarioModel usuario);
@@ -35,6 +43,10 @@ public interface UsuarioMapper {
     @Mapping(target = "password_hash", ignore = true)
     @Mapping(target = "rol", ignore = true)
     @Mapping(target = "activo", ignore = true)
+    @Mapping(target = "juegos_interes", ignore = true)
+    @Mapping(target = "avatar", ignore = true)
+    @Mapping(target = "notificar_eventos", ignore = true)
+    @Mapping(target = "notificar_promociones", ignore = true)
     void updateEntity(UsuarioRequestDTO.Update request,
     @MappingTarget UsuarioModel usuario
 );

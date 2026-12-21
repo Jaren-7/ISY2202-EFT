@@ -13,30 +13,7 @@
 
 <body>
 
-    <header class="navbar">
-        <div class="container nav-content">
-
-            <a th:href="@{/}" class="logo">DUOCPLAY</a>
-
-            <nav>
-                <a th:href="@{/}">Inicio</a>
-                <a th:href="@{/eventos}">Eventos</a>
-
-                <form th:if="${usuarioAutenticado}"
-                      th:action="@{/logout}" method="post">
-                    <button type="submit" class="btn-login">
-                        Cerrar sesión
-                    </button>
-                </form>
-
-                <a th:unless="${usuarioAutenticado}"
-                   th:href="@{/login}" class="btn-login">
-                    Iniciar sesión
-                </a>
-            </nav>
-
-        </div>
-    </header>
+    <header th:replace="~{fragments/navbar :: navbar}"></header>
 
 
     <main class="container">
@@ -111,22 +88,85 @@
                         </div>
 
                         <div>
-                            <strong>Fecha de inicio</strong>
-                            <p th:text="${evento.fecha_inicio != null
-                                ? evento.fecha_inicio
+                            <strong>Dirección</strong>
+                            <p th:text="${evento.direccion != null
+                                ? evento.direccion
                                 : 'No especificada'}">
                             </p>
                         </div>
 
                         <div>
-                            <strong>Fecha de término</strong>
-                            <p th:text="${evento.fecha_fin != null
-                                ? evento.fecha_fin
+                            <strong>Fecha y hora de inicio</strong>
+                            <p th:text="${evento.fecha_inicio != null
+                                ? #temporals.format(evento.fecha_inicio, 'dd-MM-yyyy HH:mm')
                                 : 'No especificada'}">
                             </p>
                         </div>
 
+                        <div>
+                            <strong>Fecha y hora de término</strong>
+                            <p th:text="${evento.fecha_fin != null
+                                ? #temporals.format(evento.fecha_fin, 'dd-MM-yyyy HH:mm')
+                                : 'No especificada'}">
+                            </p>
+                        </div>
+
+                        <div>
+                            <strong>Organizadores</strong>
+                            <p th:text="${evento.organizadores != null
+                                ? evento.organizadores
+                                : evento.usuario_creador}">
+                            </p>
+                        </div>
+
                     </div>
+
+                </div>
+
+
+                <!-- SERVICIOS DISPONIBLES -->
+
+                <div class="detail-section">
+
+                    <h2>Servicios disponibles</h2>
+
+                    <ul class="service-list">
+                        <li th:if="${evento.estacionamiento}">Estacionamiento</li>
+                        <li th:if="${evento.locomocion}">Locomoción colectiva para asistir</li>
+                        <li th:if="${evento.comida}">Servicio de comidas</li>
+                        <li th:if="${evento.alojamiento}">Alojamiento</li>
+                    </ul>
+
+                    <p th:unless="${evento.estacionamiento or evento.locomocion or evento.comida or evento.alojamiento}">
+                        El evento no informa servicios adicionales.
+                    </p>
+
+                </div>
+
+
+                <!-- PRINCIPALES EXPOSITORES -->
+
+                <div class="detail-section"
+                     th:if="${evento.expositores != null}">
+
+                    <h2>Principales expositores</h2>
+
+                    <p th:text="${evento.expositores}"></p>
+
+                </div>
+
+
+                <!-- MARCAS PRESENTES EN EL EVENTO -->
+
+                <div class="detail-section"
+                     th:unless="${#lists.isEmpty(marcas)}">
+
+                    <h2>Marcas presentes</h2>
+
+                    <ul class="service-list">
+                        <li th:each="marca : ${marcas}"
+                            th:text="${marca.marca}">Marca</li>
+                    </ul>
 
                 </div>
 
@@ -321,7 +361,7 @@
 
                 <div class="detail-section">
 
-                    <strong>Organizador:</strong>
+                    <strong>Publicado por:</strong>
 
                     <span th:text="${evento.usuario_creador}"></span>
 

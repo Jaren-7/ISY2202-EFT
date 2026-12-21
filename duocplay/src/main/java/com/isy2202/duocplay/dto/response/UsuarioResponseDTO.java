@@ -17,4 +17,8 @@ public class UsuarioResponseDTO {
     private String email;
     private String rol;
     private String activo;
+    private String juegos_interes;
+    private String avatar;
+    private boolean notificar_eventos;
+    private boolean notificar_promociones;
 }

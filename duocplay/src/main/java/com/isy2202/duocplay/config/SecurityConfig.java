@@ -9,11 +9,19 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 
 import com.isy2202.duocplay.security.JwtAuthenticactionFilter;
 import com.isy2202.duocplay.security.UsuarioDetailsService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
+import java.util.Locale;
+import java.util.Set;
+
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
@@ -37,6 +45,29 @@ public class SecurityConfig {
     "script-src 'self'; " +
     "font-src 'self'; " +
     "connect-src 'self'";
+    
+    private static final Set<String> METODOS_SEGUROS = Set.of("GET", "HEAD", "OPTIONS", "TRACE");
+
+    // CSRF EN LA API: se exige el token CSRF a las peticiones que modifican datos, salvo que
+    // usen JWT en la cabecera Authorization o envien JSON. Otro sitio no puede agregar esa cabecera
+    // ni enviar JSON desde el navegador sin permiso CORS, por lo que esas peticiones no se pueden falsificar
+    static boolean requiereCsrfEnApi(HttpServletRequest request) {
+
+        if (METODOS_SEGUROS.contains(request.getMethod())) {
+            return false;
+        }
+
+        String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
+
+        if (authorization != null && authorization.startsWith("Bearer ")) {
+            return false;
+        }
+
+        String contentType = request.getContentType();
+
+        return contentType == null
+            || !contentType.toLowerCase(Locale.ROOT).startsWith(MediaType.APPLICATION_JSON_VALUE);
+    }
     
     @Bean 
     public PasswordEncoder passwordEncoder() {
@@ -91,12 +122,18 @@ public class SecurityConfig {
         http
             .securityMatcher("/api/**")
 
-            // API sin sesiones y con autenticacion JWT
-            .csrf(csrf -> csrf.disable())
+            // API sin sesiones y con autenticacion JWT.
+            // CSRF se mantiene activo para las peticiones que podrian enviarse desde otro sitio
+            .csrf(csrf -> csrf
+                .requireCsrfProtectionMatcher(SecurityConfig::requiereCsrfEnApi)
+            )
 
             .headers(headers -> headers
                .contentSecurityPolicy(csp -> csp
                   .policyDirectives(CSP_POLICY)
+                )
+               .referrerPolicy(referrer -> referrer
+                  .policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)
                 )
             )
 
@@ -112,15 +149,15 @@ public class SecurityConfig {
                 // Registro publico
                 .requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll()
 
-                // Login publico
-                .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                // Login y renovacion de token publicos
+                .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh").permitAll()
 
                 // Consulta publica de eventos
                 .requestMatchers(HttpMethod.GET, "/api/eventos", "/api/eventos/**").permitAll()
 
-                // Crear eventos: ADMIN y ORGANIZADOR
+                // Crear eventos: solo usuarios registrados
                 .requestMatchers(HttpMethod.POST, "/api/eventos")
-                    .hasAnyRole("ADMIN", "ORGANIZADOR")
+                    .authenticated()
 
                 // Comentar y puntuar eventos: usuarios autenticados
                 .requestMatchers(HttpMethod.POST, "/api/eventos/*/comentarios")
@@ -136,6 +173,10 @@ public class SecurityConfig {
 
                 // Administracion de usuarios: ADMIN
                 .requestMatchers("/api/usuarios", "/api/usuarios/**")
+                    .hasRole("ADMIN")
+
+                // Moderacion de comentarios: ADMIN
+                .requestMatchers("/api/moderacion/**")
                     .hasRole("ADMIN")
 
                 // Cualquier otro endpoint requiere autenticacion
@@ -177,6 +218,9 @@ public class SecurityConfig {
                     .contentSecurityPolicy(csp -> csp
                         .policyDirectives(CSP_POLICY)
                     )
+                    .referrerPolicy(referrer -> referrer
+                        .policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)
+                    )
             )
 
             .authenticationProvider(authenticationProvider)
@@ -198,6 +242,12 @@ public class SecurityConfig {
                     "/webjars/**",
                     "/favicon.ico"
                 ).permitAll()
+
+                // Paginas de administracion: solo ADMIN
+                .requestMatchers("/admin/**").hasRole("ADMIN")
+
+                // Gestion de marcas y publicidad: solo EMPRESA
+                .requestMatchers("/empresa/**").hasRole("EMPRESA")
 
                 // Resto de las paginas requieren autenticacion
                 .anyRequest().authenticated()

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+    <!-- BARRA DE NAVEGACION COMUN A TODAS LAS PAGINAS -->
+    <header th:fragment="navbar" class="navbar">
+        <div class="container nav-content">
+
+            <a th:href="@{/}" class="logo">DUOCPLAY</a>
+
+            <nav>
+                <a th:href="@{/}">Inicio</a>
+                <a th:href="@{/eventos}">Eventos</a>
+
+                <!-- Usuarios registrados -->
+                <a th:if="${usuarioAutenticado}"
+                   th:href="@{/eventos/nuevo}">Publicar evento</a>
+
+                <!-- Solo empresas -->
+                <a th:if="${esEmpresa}"
+                   th:href="@{/empresa/publicidad}">Mi publicidad</a>
+
+                <!-- Solo administradores -->
+                <a th:if="${esAdmin}"
+                   th:href="@{/admin/comentarios}">Moderación</a>
+
+                <a th:if="${usuarioAutenticado}"
+                   th:href="@{/perfil}">Mi perfil</a>
+
+                <!-- Usuario no autenticado -->
+                <a th:unless="${usuarioAutenticado}"
+                   th:href="@{/registro}">Registrarse</a>
+
+                <a th:unless="${usuarioAutenticado}"
+                   th:href="@{/login}"
+                   class="btn-login">
+                    Iniciar sesión
+                </a>
+
+                <!-- Usuario autenticado -->
+                <form th:if="${usuarioAutenticado}"
+                      th:action="@{/logout}"
+                      method="post">
+
+                    <button type="submit" class="btn-login">
+                        Cerrar sesión
+                    </button>
+
+                </form>
+            </nav>
+
+        </div>
+    </header>
+
+</body>
+</html>

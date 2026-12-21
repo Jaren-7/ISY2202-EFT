@@ -13,36 +13,7 @@
 
 <body>
 
-    <header class="navbar">
-        <div class="container nav-content">
-
-            <a th:href="@{/}" class="logo">DUOCPLAY</a>
-
-            <nav>
-                <a th:href="@{/}">Inicio</a>
-                <a th:href="@{/eventos}">Eventos</a>
-
-                <!-- Usuario no autenticado -->
-                <a th:if="${!usuarioAutenticado}"
-                th:href="@{/login}"
-                class="btn-login">
-                    Iniciar sesión
-                </a>
-
-                <!-- Usuario autenticado -->
-                <form th:if="${usuarioAutenticado}"
-                    th:action="@{/logout}"
-                    method="post">
-
-                    <button type="submit" class="btn-login">
-                        Cerrar sesión
-                    </button>
-
-                </form>
-            </nav>
-
-        </div>
-    </header>
+    <header th:replace="~{fragments/navbar :: navbar}"></header>
 
 
     <main class="container">
@@ -124,6 +95,17 @@
                             th:value="${ubicacion}">
                     </div>
 
+
+                    <div class="form-group">
+                        <label for="fecha">Fecha</label>
+
+                        <input
+                            type="date"
+                            id="fecha"
+                            name="fecha"
+                            th:value="${fecha}">
+                    </div>
+
                 </div>
 
 
@@ -176,6 +158,11 @@
                         <span th:text="${evento.ubicacion != null ? evento.ubicacion : 'No especificada'}"></span>
                     </p>
 
+                    <p>
+                        <strong>Fecha:</strong>
+                        <span th:text="${evento.fecha_inicio != null ? #temporals.format(evento.fecha_inicio, 'dd-MM-yyyy HH:mm') : 'Por definir'}"></span>
+                    </p>
+
                     <a th:href="@{/eventos/{id}(id=${evento.id_evento})}"
                        class="btn-secondary">
 
@@ -191,6 +178,35 @@
                  th:if="${#lists.isEmpty(eventos)}">
 
                 <p>No se encontraron eventos disponibles.</p>
+
+            </div>
+
+        </section>
+
+        <!-- PUBLICIDAD DE MARCAS (SECCION EVENTOS) -->
+        <section class="advertisement"
+                 th:unless="${#lists.isEmpty(publicidad)}">
+
+            <h2>Marcas asociadas</h2>
+
+            <div class="ad-grid">
+
+                <article class="ad-card"
+                         th:each="anuncio : ${publicidad}">
+
+                    <h3 th:text="${anuncio.marca}">Marca</h3>
+
+                    <p th:if="${anuncio.descripcion != null}"
+                       th:text="${anuncio.descripcion}"></p>
+
+                    <a th:if="${anuncio.url_sitio != null}"
+                       th:href="${anuncio.url_sitio}"
+                       target="_blank"
+                       rel="noopener noreferrer nofollow">
+                        Visitar sitio
+                    </a>
+
+                </article>
 
             </div>
 

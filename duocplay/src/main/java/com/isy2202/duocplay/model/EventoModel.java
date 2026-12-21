@@ -24,4 +24,15 @@ public class EventoModel {
     private LocalDateTime fecha_fin;
     private EstadoEvento estado;
     private String usuario_creador;
+
+    // DETALLE DEL EVENTO
+    private String direccion;
+    private String organizadores;
+    private String expositores;
+
+    // SERVICIOS DISPONIBLES
+    private boolean estacionamiento;
+    private boolean locomocion;
+    private boolean comida;
+    private boolean alojamiento;
 }

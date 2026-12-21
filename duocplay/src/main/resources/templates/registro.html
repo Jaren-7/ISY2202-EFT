@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DUOCPLAY - Registro</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragments/navbar :: navbar}"></header>
+
+    <main class="container login-container">
+
+        <section class="login-card">
+
+            <h1>Crear cuenta</h1>
+
+            <p>Regístrate para publicar eventos, comentar y personalizar tu perfil.</p>
+
+            <div class="alert alert-error" th:if="${error}" th:text="${error}">
+                Error
+            </div>
+
+            <!-- th:action agrega automaticamente el token CSRF -->
+            <form th:action="@{/registro}" th:object="${usuario}" method="post">
+
+                <div class="form-group">
+                    <label for="nombre">Nombre</label>
+                    <input type="text" id="nombre" th:field="*{nombre}" maxlength="100" required>
+                    <small class="field-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Nombre de usuario</label>
+                    <input type="text" id="username" th:field="*{username}" maxlength="50" autocomplete="username" required>
+                    <small class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Correo electrónico</label>
+                    <input type="email" id="email" th:field="*{email}" maxlength="150" autocomplete="email" required>
+                    <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Contraseña</label>
+                    <!-- La contraseña no se vuelve a mostrar si el formulario tiene errores -->
+                    <input type="password" id="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+                    <small class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="tipo_cuenta">Tipo de cuenta</label>
+                    <select id="tipo_cuenta" th:field="*{tipo_cuenta}">
+                        <option value="USUARIO">Gamer</option>
+                        <option value="EMPRESA">Empresa (publicar marcas y publicidad)</option>
+                    </select>
+                    <small class="field-error" th:if="${#fields.hasErrors('tipo_cuenta')}" th:errors="*{tipo_cuenta}"></small>
+                </div>
+
+                <button type="submit" class="btn-primary btn-full">
+                    Registrarme
+                </button>
+
+            </form>
+
+            <div class="login-footer">
+                <a th:href="@{/login}">¿Ya tienes cuenta? Inicia sesión</a>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+
+        <p>DUOCPLAY - Comunidad Gamer</p>
+
+    </footer>
+
+</body>
+</html>

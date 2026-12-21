@@ -2,6 +2,7 @@ package com.isy2202.duocplay.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import lombok.Data;
@@ -10,6 +11,8 @@ import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 
 import java.time.LocalDateTime;
+
+import org.springframework.format.annotation.DateTimeFormat;
 
 public class EventoRequestDTO {
 
@@ -42,11 +45,32 @@ public class EventoRequestDTO {
         private String ubicacion;
 
         @Size(max = 500)
+        @Pattern(regexp = "^(https?://.*)?$", message = "La URL debe comenzar con http:// o https://")
         private String url_evento;
 
+        @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
         private LocalDateTime fecha_inicio;
 
+        @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
         private LocalDateTime fecha_fin;
+
+        // Servicios opcionales: si no se envian se consideran no disponibles
+        @Size(max = 200)
+        private String direccion;
+
+        @Size(max = 300)
+        private String organizadores;
+
+        @Size(max = 500)
+        private String expositores;
+
+        private Boolean estacionamiento;
+
+        private Boolean locomocion;
+
+        private Boolean comida;
+
+        private Boolean alojamiento;
     }
 
     @Data
@@ -81,11 +105,30 @@ public class EventoRequestDTO {
         private String ubicacion;
 
         @Size(max = 500)
+        @Pattern(regexp = "^(https?://.*)?$", message = "La URL debe comenzar con http:// o https://")
         private String url_evento;
 
         @NotNull
         private LocalDateTime fecha_inicio;
 
         private LocalDateTime fecha_fin;
+
+        // Servicios opcionales: si no se envian se consideran no disponibles
+        @Size(max = 200)
+        private String direccion;
+
+        @Size(max = 300)
+        private String organizadores;
+
+        @Size(max = 500)
+        private String expositores;
+
+        private Boolean estacionamiento;
+
+        private Boolean locomocion;
+
+        private Boolean comida;
+
+        private Boolean alojamiento;
     }
 }

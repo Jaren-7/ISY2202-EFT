@@ -31,3 +31,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Node ###
+node_modules/
+
+.env
+### Credenciales ###
+src/main/wallet/
+.sonar/

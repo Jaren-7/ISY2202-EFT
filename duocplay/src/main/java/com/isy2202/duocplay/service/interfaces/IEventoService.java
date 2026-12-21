@@ -9,12 +9,14 @@ import com.isy2202.duocplay.dto.response.ComentarioEventoResponseDTO;
 import com.isy2202.duocplay.dto.request.ComentarioEventoRequestDTO;
 import com.isy2202.duocplay.dto.response.EventoMultimediaResponseDTO;
 import com.isy2202.duocplay.dto.response.EventoResponseDTO;
+import com.isy2202.duocplay.model.ComentarioEventoModel;
 
 public interface IEventoService {
     
     EventoResponseDTO create(EventoRequestDTO.Create request,String usuario_creador);
 
     List<EventoResponseDTO> obtenerEventos();
+    List<EventoResponseDTO> obtenerEventosDestacados();
 
     EventoResponseDTO obtenerEventoId(int id_evento);
 
@@ -29,5 +31,9 @@ public interface IEventoService {
     ComentarioEventoResponseDTO agregarComentarioEvento(int id_evento, ComentarioEventoRequestDTO request, String username);
 
     List<ComentarioEventoResponseDTO> obtenerComentariosEvento(int id_evento);
+
+    List<ComentarioEventoResponseDTO> obtenerComentariosModeracion();
+
+    ComentarioEventoResponseDTO moderarComentario(int id_comentario, ComentarioEventoModel.EstadoComentario estado);
 
 }

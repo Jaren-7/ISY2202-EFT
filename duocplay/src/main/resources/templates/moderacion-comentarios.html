@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DUOCPLAY - Moderación de comentarios</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragments/navbar :: navbar}"></header>
+
+
+    <main class="container">
+
+        <section class="section-content">
+
+            <div class="detail-card">
+
+                <div class="section-header">
+                    <h1>Moderación de comentarios</h1>
+                </div>
+
+                <p>
+                    Revisa los comentarios publicados y oculta los que sean
+                    ofensivos o ilegales. Los comentarios ocultos no se muestran
+                    en el detalle del evento.
+                </p>
+
+                <div class="comments-list">
+
+                    <div th:each="comentario : ${comentarios}"
+                         class="comment-card">
+
+                        <strong th:text="${comentario.username}">
+                            Usuario
+                        </strong>
+
+                        <span class="status"
+                              th:text="${comentario.estado}">
+                            VISIBLE
+                        </span>
+
+                        <p>
+                            Evento N°
+                            <span th:text="${comentario.id_evento}"></span>
+                        </p>
+
+                        <p th:if="${comentario.contenido != null}"
+                           th:text="${comentario.contenido}">
+                        </p>
+
+                        <p th:if="${comentario.puntuacion != null}">
+                            Puntuación:
+                            <span th:text="${comentario.puntuacion}"></span>
+                            / 5
+                        </p>
+
+                        <small th:text="${comentario.fecha_creacion}">
+                        </small>
+
+                        <!-- ACCIONES DE MODERACION (con token CSRF) -->
+
+                        <form th:if="${comentario.estado != null and comentario.estado.name() == 'VISIBLE'}"
+                              th:action="@{/admin/comentarios/{id}/ocultar(id=${comentario.id_comentario})}"
+                              method="post">
+                            <button type="submit" class="btn-secondary">
+                                Ocultar
+                            </button>
+                        </form>
+
+                        <form th:if="${comentario.estado != null and comentario.estado.name() == 'OCULTO'}"
+                              th:action="@{/admin/comentarios/{id}/publicar(id=${comentario.id_comentario})}"
+                              method="post">
+                            <button type="submit" class="btn-primary">
+                                Publicar
+                            </button>
+                        </form>
+
+                    </div>
+
+                    <p th:if="${#lists.isEmpty(comentarios)}">
+                        No hay comentarios para moderar.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer class="footer">
+
+        <p>DUOCPLAY - Comunidad Gamer</p>
+
+    </footer>
+
+</body>
+</html>

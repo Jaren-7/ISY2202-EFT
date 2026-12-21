@@ -12,18 +12,7 @@
 
 <body>
 
-    <header class="navbar">
-        <div class="container nav-content">
-
-            <a th:href="@{/}" class="logo">DUOCPLAY</a>
-
-            <nav>
-                <a th:href="@{/}">Inicio</a>
-                <a th:href="@{/eventos}">Eventos</a>
-            </nav>
-
-        </div>
-    </header>
+    <header th:replace="~{fragments/navbar :: navbar}"></header>
 
     <main class="container login-container">
 
@@ -38,6 +27,12 @@
             <div class="alert alert-error" th:if="${param.error}">
 
                 Usuario o contraseña incorrectos.
+
+            </div>
+
+            <div class="alert alert-success" th:if="${param.registrado}">
+
+                Cuenta creada correctamente. Ya puedes iniciar sesión.
 
             </div>
 
@@ -95,6 +90,10 @@
 
 
             <div class="login-footer">
+
+                <a th:href="@{/registro}">
+                    ¿No tienes cuenta? Regístrate
+                </a>
 
                 <a th:href="@{/}">
                     Volver al inicio

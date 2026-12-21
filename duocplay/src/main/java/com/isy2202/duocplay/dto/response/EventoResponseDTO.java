@@ -20,4 +20,11 @@ public class EventoResponseDTO {
     private LocalDateTime fecha_fin;
     private EventoModel.EstadoEvento estado;
     private String usuario_creador;
+    private String direccion;
+    private String organizadores;
+    private String expositores;
+    private boolean estacionamiento;
+    private boolean locomocion;
+    private boolean comida;
+    private boolean alojamiento;
 }
